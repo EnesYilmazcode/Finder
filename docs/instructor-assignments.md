@@ -52,6 +52,9 @@ The nightly workflow refreshes CSE first, then subjects with the oldest checks,
 within 45 minutes. Larger subjects finish before the next begins. Manual runs
 can select a term and subjects. Newest term selection follows the committed
 course index, so the job follows the next registration term automatically.
+Automatic rotation skips subjects successfully checked in the preceding twelve
+hours; an explicit subject list always refreshes them. Queued jobs check out the
+latest branch snapshot so they build on the previous run's changes.
 
 A successful subject replaces its old assignments, including removing names
 that no longer match. Malformed, capped, incomplete, or unavailable search

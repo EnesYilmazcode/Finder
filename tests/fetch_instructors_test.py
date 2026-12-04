@@ -64,6 +64,15 @@ class InstructorImport(unittest.TestCase):
         self.assertEqual(job.surname_of('Paolo Bucci'), 'Bucci')
         self.assertIsNone(job.surname_of(None))
 
+    def test_rotation_skips_recent_checks_and_retries_failed_subjects_in_order(self):
+        now = job.datetime(2026, 12, 4, 21, tzinfo=job.timezone.utc)
+        records = {'CSE': {'checkedAt': '2026-12-04T20:55:00+00:00'},
+                   'MATH': {'checkedAt': '2026-12-01T20:55:00+00:00'}}
+        attempts = {'ACCAD': '2026-12-04T20:55:00+00:00'}
+        self.assertEqual(job.refresh_subjects(['MATH', 'CSE', 'ACCAD', 'ART'], records, attempts, now=now),
+                         ['ART', 'MATH', 'ACCAD'])
+        self.assertEqual(job.refresh_subjects(['CSE'], records, attempts, ['CSE'], now=now), ['CSE'])
+
 
 if __name__ == '__main__':
     unittest.main()

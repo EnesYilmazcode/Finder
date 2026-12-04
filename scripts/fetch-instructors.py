@@ -250,6 +250,20 @@ def save(data, path=OUTPUT):
     temporary.replace(path)
 
 
+def refresh_subjects(offered, subjects, attempts, requested=None, now=None):
+    if requested:
+        return requested
+    now = now or datetime.now(timezone.utc)
+    def recent(subject):
+        try:
+            age = (now - datetime.fromisoformat(subjects[subject]['checkedAt'])).total_seconds()
+            return -60 <= age < 12 * 3600
+        except (KeyError, TypeError, ValueError):
+            return False
+    return sorted((s for s in offered if not recent(s)), key=lambda s: (
+        s != 'CSE', attempts.get(s, subjects.get(s, {}).get('checkedAt', '')), s))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--term', help='Defaults to the newest term in Finder’s course index')
@@ -264,8 +278,7 @@ def main():
     subjects = data['terms'].setdefault(term, {})
     attempts = data.setdefault('attempts', {}).setdefault(term, {})
     offered = {s['code'] for s in catalog[term]['subjects']}
-    requested = args.subjects or sorted(offered, key=lambda s: (
-        s != 'CSE', attempts.get(s, subjects.get(s, {}).get('checkedAt', '')), s))
+    requested = refresh_subjects(offered, subjects, attempts, args.subjects)
     older = sorted((t for t in catalog if t < term), reverse=True)[:1]
     candidate_terms = older + [term]
     start, failures = time.monotonic(), []
