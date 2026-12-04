@@ -4,7 +4,8 @@ import { initCommandSearch } from "./command-search.js";
 import { renderResults } from "./render.js";
 import { loadRatings, loadRatingCourses, topRated, ratedCount, profileUrl, ratingFor, ratingsFailed } from "./ratings.js";
 import { loadGrades, loadGradeCourse } from "./grades.js";
-import { linkedTo, loadSeats, seatsFor, seatsTerm, seatsUpdated, seatsSectionCount, seatsFailed, withSeatInstructors } from "./seats.js";
+import { linkedTo, loadSeats as loadSeatCounts, seatsFor, seatsTerm, seatsUpdated, seatsSectionCount, seatsFailed, withSeatInstructors } from "./seats.js";
+import { loadInstructorAssignments, recoveredCoursesFor } from "./instructors.js";
 import { loadTrend } from "./trend.js";
 import { renderDetail } from "./detail.js";
 import { loadHeadshots } from "./headshots.js";
@@ -25,6 +26,15 @@ import {
   DEFAULT_GENERATOR_WEIGHTS, INSTRUCTION_MODES, describePackage, expandCoursePackages, generateSchedules, packageKey,
 } from "./generator.js";
 import { renderGenerator } from "./generator-render.js";
+
+async function loadSeats(term) {
+  const [seats] = await Promise.allSettled([
+    loadSeatCounts(term),
+    term ? loadInstructorAssignments() : Promise.resolve(),
+  ]);
+  if (seats.status === "rejected") throw seats.reason;
+  return seats.value;
+}
 
 const els = {
   app: document.querySelector(".app"),
@@ -466,7 +476,7 @@ async function refreshSchedule(ids, term, { addMissing = false } = {}) {
     if (resolved.has(number)) return resolved.get(number);
     const result = await searchAllPages({ q: number, term });
     let exact = null;
-    for (const course of result.courses ?? []) {
+    for (const course of withSeatInstructors(result.courses, term)) {
       for (const section of course.sections ?? []) {
         const found = { course: course.course, section };
         resolved.set(String(section.classNumber), found);
@@ -1171,7 +1181,18 @@ async function runSearch(search) {
     // Barrett's nightly file can name an instructor before the live class API
     // does. It is already awaited above for seats, so applying the fallback
     // adds no request to a course search.
-    const roster = withSeatInstructors(courses, term);
+    // A name query cannot discover unpublished assignments through the API.
+    // Read the corresponding exact courses, keeping live times and rooms.
+    const extraCodes = gen ? [] : recoveredCoursesFor(selectedPerson || q, term);
+    const extra = [];
+    // Keep a common surname from issuing dozens of simultaneous API calls.
+    for (let i = 0; i < extraCodes.length; i += 4) {
+      extra.push(...await Promise.allSettled(extraCodes.slice(i, i + 4).map((code) => searchAllPages({ q: code, term }))));
+      if (requestId !== latestRequest) return;
+    }
+    if (requestId !== latestRequest) return;
+    const additions = extra.flatMap((result) => result.status === "fulfilled" ? result.value.courses : []);
+    const roster = withSeatInstructors([...courses, ...additions], term);
     const filtered = selectedPerson ? filterInstructorCourses(roster, selectedPerson) : filterCourses(roster, q);
     const subjects = [...new Set(filtered.primary.map((entry) => entry.course.subject))].slice(0, 4);
     await Promise.allSettled(subjects.map((subject) => loadGradeCourse({ subject })));

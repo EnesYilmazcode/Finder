@@ -71,14 +71,21 @@ SHA-256 hashes, row counts and coverage. See [grade methodology](docs/osu-grades
 ## Sources and network behavior
 
 Finder runs on GitHub Pages, with no application server or build step. Ohio
-State's class API serves live course and instructor information. GitHub jobs
+State's class API serves live course and instructor information. When a primary
+instructor is unpublished, Finder also checks a dated snapshot of OSU's public
+PeopleSoft surname searches. A unique recent instructor identity within the
+subject is required; ambiguous surnames stay unassigned. These matches are
+labeled, checked nightly for CSE and in rotation for other subjects, and expire
+after ten days. See [instructor matching](docs/instructor-assignments.md).
+GitHub jobs
 snapshot RateMyProfessors ratings, Barrett's per-section seats, the course
 catalog and the list of available OSU headshots. Grades come from the records
 release. Filters work locally; seats are a dated snapshot and can change.
 
-Opening the page is at most 36 requests across two hosts: 35 files from this repo
+Opening the page is at most 38 requests across two hosts: 37 files from this repo
 and the term list from `content.osu.edu`. The budget includes HTML, three stylesheets,
-up to three font files, 24 modules, the ratings snapshot, two seat files and the favicon.
+up to three font files, 25 modules, the ratings snapshot, two seat files,
+one instructor file and the favicon.
 
 Opening search adds the local catalog, grade identity index and photo index.
 Professor queries can make a debounced request to the OSU class API to discover
@@ -138,6 +145,7 @@ js/
   grades.js           historical grades, full-name matching and subject archives
   headshots.js        which instructors have a photo, and the initials fallback
   seats.js            Barrett snapshot and the term guard
+  instructors.js      dated PeopleSoft surname matches and professor discovery
   trend.js            what moved between two seat snapshots
   courses.js          lazily loaded course index
   format.js           days, times, units, names

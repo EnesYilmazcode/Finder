@@ -14,6 +14,7 @@ import { orderBy } from "./sort.js";
 import { faceFor, initials } from "./headshots.js";
 import { gradesFor } from "./grades.js";
 import { icon } from "./icons.js";
+import { assignmentNote } from "./instructors.js";
 
 export const ROW_CHIPS = 2;
 export const COURSE_COLLAPSE_AT = 50;
@@ -127,6 +128,12 @@ function renderTeacher(group, course) {
     link.dataset.openClass = String(group.sections[0]?.classNumber ?? "");
     link.setAttribute("aria-label", `View ${person.name}'s grades and sections`);
     nodes.push(link);
+    const provenance = assignmentNote(person);
+    if (provenance) {
+      const note = el("span", "teacher-assignment", "OSU surname match");
+      note.title = provenance;
+      nodes.push(note);
+    }
     const grade = gradesFor(person, course);
     if (grade) {
       const gpa = el("span", "teacher-gpa", `${grade.gpa.toFixed(2)} GPA`);

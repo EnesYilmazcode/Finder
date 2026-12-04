@@ -148,6 +148,7 @@ export function instructorsOf(section) {
       if (name && !seen.has(name)) {
         const found = { name, email: person.email ?? null, role: person.role ?? null };
         if (person.source) found.source = person.source;
+        if (person.checkedAt) found.checkedAt = person.checkedAt;
         seen.set(name, found);
       }
     }

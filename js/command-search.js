@@ -6,6 +6,7 @@ import { searchAllPages } from './api.js';
 import { instructorsOf } from './format.js';
 import { searchChoices, searchScore } from './search-index.js';
 import { icon } from './icons.js';
+import { loadInstructorAssignments, recoveredPeople } from './instructors.js';
 
 export function initCommandSearch() {
   const dialog = document.querySelector('#search-dialog');
@@ -60,6 +61,7 @@ export function initCommandSearch() {
           remember({ name: `${p.firstName} ${p.lastName}`, department: p.department }, 'Student ratings');
       }),
       loadHeadshots(),
+      loadInstructorAssignments().catch(() => null),
     ]).then((results) => {
       preparing = false;
       if (results.some((r) => r.status === 'rejected')) {
@@ -77,7 +79,12 @@ export function initCommandSearch() {
       for (const [number, title] of subject.courses ?? []) courses.push({ kind: 'course',
         label: `${subject.code} ${number}`, extra: `${title} ${subject.name}`, detail: title });
     }
-    return [...courses, ...people.values()];
+    const suggestions = new Map(people);
+    for (const person of recoveredPeople(term.value)) {
+      suggestions.set(gradeNameKey(person.name), { kind: 'person', label: person.name,
+        email: person.email, detail: 'OSU surname match this term' });
+    }
+    return [...courses, ...suggestions.values()];
   }
 
   function setActive(index) {

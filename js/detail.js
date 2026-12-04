@@ -3,6 +3,7 @@
 // the body once they land.
 
 import { formatWhen, formatUnits, instructorsOf, distinctMeetings, attributesOf, attributeLabel, sectionFlags, trendLabel } from "./format.js";
+import { assignmentNote } from "./instructors.js";
 import { ratingFor, searchUrl, profileUrl, ratingSpread, courseShare } from "./ratings.js";
 import { faceFor, initials } from "./headshots.js";
 import { linkedTo, seatsFor, seatsUpdated, unreachable } from "./seats.js";
@@ -459,6 +460,14 @@ export function renderDetail({ section, course, term, entries, formatDate, share
   const bits = [`${course.subject} ${course.catalogNumber}`, section.component, units].filter(Boolean);
   wrap.append(el("p", "d-sub", bits.join(" · ")));
   wrap.append(sectionHead(section, course, shareUrl, scheduled, onSchedule));
+  for (const person of people) {
+    const note = assignmentNote(person);
+    if (!note) continue;
+    const details = el("details", "assignment-details");
+    details.append(el("summary", null, `OSU surname match · checked ${person.checkedAt.slice(0, 10)}`));
+    details.append(el("p", "d-note", note));
+    wrap.append(details);
+  }
   const hasHistory = people.length === 1 && gradeHistory(people[0], course).length > 0;
   if (hasHistory) wrap.append(gradeBlock(people[0], course));
 

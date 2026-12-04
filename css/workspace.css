@@ -45,6 +45,10 @@ kbd { border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 5p
 .view-toggle button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 0; background: transparent; color: var(--mute); font: 500 12px var(--body); padding: 7px 12px; border-radius: 7px; }
 .view-toggle button.is-on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 4px #0000000b; }
 #schedule-count { font: 11px var(--data); opacity: 0.7; }
+.teacher-assignment { font: 10px var(--data); color: var(--mute); flex: none; }
+.teacher-name .score { flex: none; min-width: max-content; }
+.assignment-details { margin-bottom: 20px; }
+.assignment-details summary { font: 11px var(--body); color: var(--mute); cursor: pointer; }
 .status { font: 12px var(--body); color: var(--mute); margin-bottom: 24px; }
 .app:has(.detail-idle) { grid-template-columns: minmax(0, 1fr); }
 .detail:has(.detail-idle) { display: none; }

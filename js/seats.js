@@ -10,6 +10,8 @@
 // eager path, before anything renders, to carry two terms most visitors never
 // select. Loading one is 17 to 79 KB and a switch pays for itself once.
 
+import { recoveredInstructors } from "./instructors.js";
+
 let index = null;
 let indexLoading = null;
 let indexFailed = false;
@@ -207,12 +209,13 @@ export function withSeatInstructors(entries, term) {
     ...entry,
     sections: (entry.sections ?? []).map((section) => {
       const apiPeople = (section.meetings ?? []).flatMap((meeting) => meeting?.instructors ?? []);
-      if (apiPeople.some((person) => person?.role === "PI")) return section;
+      if (apiPeople.some((person) => person?.role === "PI" && person?.displayName?.trim())) return section;
       // This feature fills the professor assignment. Barrett also names TAs
       // and graduate assistants, but adding those beside an API-published TA
       // can duplicate the same person in compact and full-name forms.
-      const fallbackInstructors = instructorsFor(section.classNumber, term)
+      let fallbackInstructors = instructorsFor(section.classNumber, term)
         .filter((person) => person.role === "PI");
+      if (!fallbackInstructors.length) fallbackInstructors = recoveredInstructors(entry.course, section, term);
       return fallbackInstructors.length ? { ...section, fallbackInstructors } : section;
     }),
   }));
