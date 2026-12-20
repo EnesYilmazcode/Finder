@@ -100,6 +100,10 @@ The production site sends a page-view ping to the first-party analytics worker.
 Local browser checks skip it. Schedules stay in this browser unless explicitly
 shared from the optional schedule view.
 
+## For AI agents
+
+Finder also runs as an MCP server, so Claude Code or any other agent can search classes, read grade history and ratings, and build conflict-free schedules for you. Setup and tools are in [mcp/README.md](mcp/README.md).
+
 ## Run locally
 
 ```bash
