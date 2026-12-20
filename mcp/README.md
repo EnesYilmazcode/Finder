@@ -24,7 +24,7 @@ Needs Node 18 or newer.
 
 ```text
 git clone https://github.com/EnesYilmazcode/Finder.git
-npm install --prefix Finder/mcp
+cd Finder/mcp && npm install && cd ../..
 claude mcp add -s user finder -- node <full path>/Finder/mcp/server.mjs
 ```
 
